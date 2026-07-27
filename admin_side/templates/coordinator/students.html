@@ -1,0 +1,142 @@
+{% extends 'coordinator/base.html' %}
+{% block title %}Student Management{% endblock %}
+{% block page_title %}Student Management{% endblock %}
+
+{% block content %}
+<!-- Stats Grid (Simplified) -->
+<div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+    <div class="stat-card">
+        <div class="stat-content">
+            <span class="stat-label">Total Registered Students</span>
+            <span class="stat-value">{{ total_students }}</span>
+        </div>
+        <div class="stat-icon blue">
+            <i class="fas fa-users"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Search & Table Card -->
+<div class="card">
+    <div class="card-header" style="justify-content: space-between;">
+        <h3 class="card-title">Institution Student Directory</h3>
+        <form method="get" style="display: flex; gap: var(--space-2);">
+            <input type="text" name="q" value="{{ query }}" placeholder="Search students..." 
+                   class="form-control form-control-sm" style="width: 200px;">
+            <button type="submit" class="btn btn-primary btn-sm">
+                <i class="fas fa-search"></i>
+            </button>
+            {% if query %}
+            <a href="?" class="btn btn-secondary btn-sm">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student Details</th>
+                        <th>Email & Phone</th>
+                        <th>Registered On</th>
+                        <th>Program Outcomes</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: var(--space-3);">
+                                <div class="user-avatar" style="width: 36px; height: 36px; font-size: 0.875rem;">
+                                    {% if student.profile_picture %}
+                                        <img src="{{ student.profile_picture.url }}" alt="" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                                    {% else %}
+                                        {{ student.username|slice:":1"|upper }}
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <div style="font-weight: 600;">{{ student.get_full_name|default:student.username }}</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted);">@{{ student.username }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-size: 0.875rem;">{{ student.email }}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">{{ student.phone|default:"No phone" }}</div>
+                        </td>
+                        <td>
+                            <div style="font-size: 0.875rem;">{{ student.created_at|date:"M d, Y" }}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">{{ student.created_at|time:"H:i" }}</div>
+                        </td>
+                        <td>
+                            {% if student.applications.exists %}
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+                                    {% for app in student.applications.all %}
+                                        {% if app.certificate %}
+                                            <span class="badge {% if app.certificate.status == 'ISSUED' %}badge-success{% else %}badge-info{% endif %}" style="font-size: 0.65rem; padding: 1px 4px;">
+                                                <i class="fas fa-certificate"></i> {{ app.certificate.status|title }}
+                                            </span>
+                                        {% else %}
+                                            <span class="badge 
+                                                {% if app.status == 'APPROVED' %}badge-success
+                                                {% elif app.status == 'PENDING' %}badge-warning
+                                                {% elif app.status == 'REJECTED' %}badge-error
+                                                {% else %}badge-neutral{% endif %}" 
+                                                style="font-size: 0.65rem; padding: 1px 4px;"
+                                                title="{{ app.program_name }}">
+                                                {% if app.status == 'APPROVED' %}
+                                                    <i class="fas fa-check-circle"></i> Enrolled
+                                                {% elif app.status == 'PENDING' %}
+                                                    <i class="fas fa-clock"></i> Pending
+                                                {% elif app.status == 'REJECTED' %}
+                                                    <i class="fas fa-times-circle"></i> Rejected
+                                                {% else %}
+                                                    {{ app.status|title }}
+                                                {% endif %}
+                                            </span>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">No enrollments</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right;">
+                            <div style="display: flex; gap: var(--space-2); justify-content: flex-end; align-items: center;">
+                                <!-- Certificate Approval Actions -->
+                                {% for app in student.applications.all %}
+                                    {% if app.certificate and app.certificate.status == 'PENDING' %}
+                                    <form method="post" action="{% url 'coordinator:approve_certificate' app.certificate.id %}" style="margin: 0;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="approve">
+                                        <button type="submit" class="btn btn-warning btn-sm" title="Approve Certificate for {{ app.program_name }}">
+                                            <i class="fas fa-award"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                {% endfor %}
+
+                                <a href="{% url 'coordinator:student_detail' student.id %}" class="btn btn-secondary btn-sm" title="View Profile">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">
+                            <div style="padding: var(--space-12); text-align: center; color: var(--text-muted);">
+                                <i class="fas fa-user-slash" style="font-size: 3rem; margin-bottom: var(--space-4); opacity: 0.2;"></i>
+                                <p>No students found matching your criteria.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

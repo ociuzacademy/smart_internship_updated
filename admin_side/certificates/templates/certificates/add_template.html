@@ -1,0 +1,80 @@
+{% extends "admin/custom_base.html" %}
+
+{% block title %}Add Template{% endblock %}
+{% block page_title %}Create Certificate Template{% endblock %}
+
+{% block content %}
+
+<div class="card" style="max-width: 700px; margin: auto;">
+    
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-file-alt" style="color: var(--primary-500); margin-right: 8px;"></i>
+            New Certificate Template
+        </h3>
+    </div>
+
+    <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Template Name -->
+            <div class="form-group">
+                <label class="form-label">Template Name</label>
+                <input type="text" name="name" class="form-control"
+                       placeholder="e.g. Internship Completion Certificate"
+                       value="Internship Certificate" required>
+            </div>
+
+            <!-- X Axis -->
+            <div class="form-group">
+                <label class="form-label">Name Position (X Axis)</label>
+                <input type="number" name="name_x_axis" class="form-control"
+                       placeholder="e.g. 300"
+                       value="300" required>
+                <small class="text-muted">Horizontal position of student name</small>
+            </div>
+
+            <!-- Y Axis -->
+            <div class="form-group">
+                <label class="form-label">Name Position (Y Axis)</label>
+                <input type="number" name="name_y_axis" class="form-control"
+                       placeholder="e.g. 250"
+                       value="250" required>
+                <small class="text-muted">Vertical position of student name</small>
+            </div>
+
+            <!-- Font Size -->
+            <div class="form-group">
+                <label class="form-label">Font Size</label>
+                <input type="number" name="font_size" class="form-control"
+                       placeholder="e.g. 40"
+                       value="40" required>
+            </div>
+
+            <!-- Image Upload -->
+            <div class="form-group">
+                <label class="form-label">Background Image</label>
+                <input type="file" name="background_image" class="form-control" required>
+
+                <small class="text-muted">
+                    Upload certificate design (Recommended: 1920x1080 or A4 size)
+                </small>
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex justify-content-between mt-4">
+                <a href="{% url 'generate_certs' %}" class="btn btn-secondary">
+                    ← Back
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Create Template
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}

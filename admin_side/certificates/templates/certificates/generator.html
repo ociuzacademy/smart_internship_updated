@@ -1,0 +1,373 @@
+{% extends "admin/custom_base.html" %}
+
+{% block title %}Generate Certificates{% endblock %}
+{% block page_title %}Certificate Generator{% endblock %}
+
+{% block extra_css %}
+<style>
+    .custom-select-wrapper {
+        position: relative;
+        width: 100%;
+    }
+
+    .custom-select-trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        background-color: #ffffff;
+        color: #1e293b;
+        cursor: pointer;
+        font-size: 14px;
+        min-height: 38px;
+        user-select: none;
+    }
+
+    .custom-select-trigger:hover {
+        border-color: #86b7fe;
+    }
+
+    .custom-select-trigger .arrow {
+        border: solid #6c757d;
+        border-width: 0 2px 2px 0;
+        display: inline-block;
+        padding: 3px;
+        transform: rotate(45deg);
+        transition: transform 0.2s;
+        flex-shrink: 0;
+        margin-left: 8px;
+    }
+
+    .custom-select-trigger.open .arrow {
+        transform: rotate(-135deg);
+    }
+
+    .custom-select-dropdown {
+        display: none;
+        position: absolute;
+        top: calc(100% + 2px);
+        left: 0;
+        right: 0;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        z-index: 99999;
+        max-height: 260px;
+        overflow-y: auto;
+        background-color: #ffffff;
+    }
+
+    .custom-select-dropdown.open {
+        display: block;
+    }
+
+    .custom-select-hidden {
+        display: none;
+    }
+
+    .student-label-eligible { cursor: pointer; }
+    .student-label-issued   { cursor: not-allowed; }
+    .student-name-eligible  { color: #1e293b; }
+    .student-name-issued    { color: #adb5bd; }
+
+    /* Force dark text in dropdown */
+    #programOptions [data-value] {
+        background-color: #ffffff !important;
+        color: #1e293b !important;
+        font-size: 14px;
+    }
+
+    #programOptions [data-value]:hover {
+        background-color: #eff6ff !important;
+        color: #1e293b !important;
+    }
+
+    #programOptions [data-selected="1"] {
+        background-color: #dbeafe !important;
+        color: #1d4ed8 !important;
+        font-weight: 500 !important;
+    }
+
+    /* Group label styling - FORCED VISIBLE */
+    #programOptions .group-label {
+        padding: 5px 12px 4px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6b7280 !important;
+        background-color: #f3f4f6 !important;
+        border-bottom: 1px solid #e5e7eb;
+        cursor: default;
+    }
+
+    /* Placeholder option */
+    #programOptions .placeholder-option {
+        padding: 9px 16px;
+        color: #9ca3af !important;
+        background-color: #ffffff !important;
+        cursor: pointer;
+        font-size: 14px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Certificate Generator</h3>
+        </div>
+
+        <div class="card-body">
+            <form method="GET" id="filterForm">
+                <div class="form-group">
+                    <label>Select Institution</label>
+                    <select name="college_id" class="form-control" id="collegeSelect">
+                        <option value="">-- Select Institution --</option>
+                        {% for college in colleges %}
+                            <option value="{{ college.id }}"
+                                {% if selected_college_id|stringformat:"s" == college.id|stringformat:"s" %}selected{% endif %}>
+                                {{ college.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Select Program</label>
+
+                    <select name="program_id" class="custom-select-hidden" id="programSelectHidden">
+                        <option value="">-- Select Program --</option>
+                        {% for course in courses %}
+                            <option value="{{ course.id }}"
+                                {% if selected_program_id == course.id|stringformat:"s" %}selected{% endif %}>
+                                {{ course.name }}
+                            </option>
+                        {% endfor %}
+                        {% for internship in internships %}
+                            <option value="{{ internship.id }}"
+                                {% if selected_program_id == internship.id|stringformat:"s" %}selected{% endif %}>
+                                {{ internship.title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <div class="custom-select-wrapper" id="programDropdown">
+                        <div class="custom-select-trigger" id="programTrigger">
+                            <span id="programTriggerText" style="color:#1e293b; font-size:14px;">
+                                -- Select Program --
+                            </span>
+                            <i class="arrow"></i>
+                        </div>
+
+                        <div class="custom-select-dropdown" id="programOptions">
+                            <div class="placeholder-option" onclick="selectProgram(this)" data-value="">
+                                -- Select Program --
+                            </div>
+
+                            {% if courses %}
+                                <div class="group-label">
+                                    Courses
+                                </div>
+                                {% for course in courses %}
+                                    <div onclick="selectProgram(this)"
+                                         data-value="{{ course.id }}"
+                                         data-selected="{% if selected_program_id == course.id|stringformat:'s' %}1{% else %}0{% endif %}"
+                                         style="padding:9px 16px;">
+                                        {{ course.name }}
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+
+                            {% if internships %}
+                                <div class="group-label">
+                                    Internships
+                                </div>
+                                {% for internship in internships %}
+                                    <div onclick="selectProgram(this)"
+                                         data-value="{{ internship.id }}"
+                                         data-selected="{% if selected_program_id == internship.id|stringformat:'s' %}1{% else %}0{% endif %}"
+                                         style="padding:9px 16px;">
+                                        {{ internship.title }}
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%; margin-bottom:20px;">
+                    Filter Students
+                </button>
+            </form>
+
+            <form method="POST" id="generateForm">
+                {% csrf_token %}
+                <input type="hidden" name="program_id" value="{{ selected_program_id }}">
+
+                <div class="form-group">
+                    <label>Certificate Template</label>
+                    <select name="template_id" id="template_id" class="form-control" required>
+                        <option value="">-- Select Template --</option>
+                        {% for template in templates %}
+                            <option value="{{ template.id }}">{{ template.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" id="generateBtn" class="btn btn-success" style="width:100%;" disabled>
+                    Generate Certificates
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Students</h3>
+            {% if students %}
+                <label style="margin-bottom:0; cursor:pointer;">
+                    <input type="checkbox" id="selectAll"> Select All
+                </label>
+            {% endif %}
+        </div>
+
+        <div class="card-body">
+            {% if students %}
+                {% for student in students %}
+                    <div style="padding:15px; border-bottom:1px solid #e2e8f0;">
+                        {% if student.is_eligible %}
+                            <label class="student-label-eligible" style="display:flex; align-items:flex-start; gap:10px; margin-bottom:0;">
+                        {% else %}
+                            <label class="student-label-issued" style="display:flex; align-items:flex-start; gap:10px; margin-bottom:0;">
+                        {% endif %}
+
+                            <input type="checkbox"
+                                   class="student-checkbox"
+                                   name="selected_students"
+                                   value="{{ student.id }}"
+                                   form="generateForm"
+                                   style="margin-top:3px; flex-shrink:0;"
+                                   {% if not student.is_eligible %}disabled{% endif %}>
+
+                            <span>
+                                {% if student.is_eligible %}
+                                    <strong class="student-name-eligible">
+                                        {{ student.get_full_name|default:student.username }}
+                                    </strong>
+                                {% else %}
+                                    <strong class="student-name-issued">
+                                        {{ student.get_full_name|default:student.username }}
+                                    </strong>
+                                    <span style="font-size:11px; background:#fff3cd; color:#856404; border:1px solid #ffc107; border-radius:4px; padding:1px 6px; margin-left:6px;">
+                                        Already Issued
+                                    </span>
+                                {% endif %}
+                                <br>
+                                <small style="color:#6b7280;">{{ student.email }}</small>
+                            </span>
+
+                        </label>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div style="padding:40px; text-align:center; color:#6b7280;">
+                    No Students Found
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const trigger = document.getElementById('programTrigger');
+    const dropdown = document.getElementById('programOptions');
+    const trigText = document.getElementById('programTriggerText');
+    const hiddenSel = document.getElementById('programSelectHidden');
+
+    if (!trigger || !dropdown) return;
+
+    dropdown.querySelectorAll('[data-value]').forEach(function(el) {
+        if (!el.dataset.value && el.dataset.value !== '') return;
+
+        if (el.dataset.selected === '1') {
+            el.classList.add('selected'); // Use class instead of inline JS styles
+            trigText.textContent = el.textContent.trim();
+            trigText.style.color = '#1e293b';
+        }
+    });
+
+    trigger.addEventListener('click', function (e) {
+        e.stopPropagation();
+        trigger.classList.toggle('open');
+        dropdown.classList.toggle('open');
+    });
+
+    document.addEventListener('click', function () {
+        trigger.classList.remove('open');
+        dropdown.classList.remove('open');
+    });
+
+    const collegeSelect = document.getElementById('collegeSelect');
+    if (collegeSelect) {
+        collegeSelect.addEventListener('change', function () {
+            this.form.submit();
+        });
+    }
+
+    const selectAll = document.getElementById('selectAll');
+    const checkboxes = document.querySelectorAll('.student-checkbox');
+    const templateSel = document.getElementById('template_id');
+    const generateBtn = document.getElementById('generateBtn');
+
+    function updateButton() {
+        if (!templateSel || !generateBtn) return;
+        const anyChecked = Array.from(checkboxes).some(cb => cb.checked);
+        generateBtn.disabled = !(anyChecked && templateSel.value !== '');
+    }
+
+    if (selectAll) {
+        selectAll.addEventListener('change', function () {
+            checkboxes.forEach(cb => { if (!cb.disabled) cb.checked = this.checked; });
+            updateButton();
+        });
+    }
+
+    checkboxes.forEach(cb => cb.addEventListener('change', updateButton));
+    if (templateSel) templateSel.addEventListener('change', updateButton);
+
+    updateButton();
+});
+
+function selectProgram(el) {
+    if (!el.dataset.value && el.dataset.value !== '') return;
+
+    const dropdown = document.getElementById('programOptions');
+    const trigText = document.getElementById('programTriggerText');
+    const hiddenSel = document.getElementById('programSelectHidden');
+    const trigger = document.getElementById('programTrigger');
+
+    dropdown.querySelectorAll('[data-value]').forEach(function(opt) {
+        opt.dataset.selected = '0';
+    });
+
+    el.dataset.selected = '1';
+
+    trigText.textContent = el.textContent.trim();
+    trigText.style.color = el.dataset.value ? '#1e293b' : '#9ca3af';
+
+    hiddenSel.value = el.dataset.value;
+
+    trigger.classList.remove('open');
+    dropdown.classList.remove('open');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'coordinator/base.html' %}
+{% block title %}Attendance Report{% endblock %}
+{% block page_title %}Attendance Report{% endblock %}
+
+{% block content %}
+<!-- Header Actions -->
+<div style="display: flex; justify-content: flex-end; margin-bottom: var(--space-6);">
+    <a href="{% url 'coordinator:eligible_students' %}" class="btn btn-success">
+        <i class="fas fa-certificate"></i> View Eligible Students (≥75%)
+    </a>
+</div>
+
+<!-- Report Table Card -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-chart-bar" style="margin-right: 8px;"></i>Student Attendance Summary</h3>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Program</th>
+                        <th>Sessions</th>
+                        <th>Present</th>
+                        <th>Absent</th>
+                        <th style="width: 200px;">Attendance %</th>
+                        <th>Eligibility</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in report_data %}
+                    <tr>
+                        <td>
+                            <strong>{{ data.student.get_full_name|default:data.student.username }}</strong>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">{{ data.student.email }}</div>
+                        </td>
+                        <td>{{ data.program_name }}</td>
+                        <td>{{ data.total_sessions }}</td>
+                        <td style="color: var(--success-dark); font-weight: 600;">{{ data.present }}</td>
+                        <td style="color: var(--error-dark); font-weight: 600;">{{ data.absent }}</td>
+                        <td>
+                            <div style="display: flex; flex-direction: column; gap: var(--space-1);">
+                                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600;">
+                                    <span>{{ data.percentage }}%</span>
+                                </div>
+                                <div style="height: 6px; background: var(--gray-200); border-radius: var(--radius-full); overflow: hidden;">
+                                    <div style="height: 100%; width: {{ data.percentage }}%; 
+                                        background: {% if data.percentage >= 75 %}var(--success){% elif data.percentage >= 50 %}var(--warning){% else %}var(--error){% endif %};">
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if data.eligible %}
+                                <span class="badge badge-success"><i class="fas fa-check" style="margin-right: 4px;"></i>Eligible</span>
+                            {% else %}
+                                <span class="badge badge-error"><i class="fas fa-times" style="margin-right: 4px;"></i>Not Eligible</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7">
+                            <div style="padding: var(--space-12); text-align: center; color: var(--text-muted);">
+                                <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: var(--space-4); opacity: 0.2;"></i>
+                                <p>No attendance data found.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Legend Card -->
+<div class="card" style="margin-top: var(--space-6); max-width: 600px;">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-info-circle" style="margin-right: 8px;"></i>Legend</h3>
+    </div>
+    <div class="card-body">
+        <div style="display: flex; gap: var(--space-8);">
+            <div style="display: flex; align-items: center; gap: var(--space-2);">
+                <div style="width: 12px; height: 12px; border-radius: 50%; background: var(--success);"></div>
+                <span style="font-size: 0.875rem;">≥75% (Eligible)</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: var(--space-2);">
+                <div style="width: 12px; height: 12px; border-radius: 50%; background: var(--warning);"></div>
+                <span style="font-size: 0.875rem;">50-74% (At Risk)</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: var(--space-2);">
+                <div style="width: 12px; height: 12px; border-radius: 50%; background: var(--error);"></div>
+                <span style="font-size: 0.875rem;">&lt;50% (Low)</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

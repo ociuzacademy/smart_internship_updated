@@ -1,0 +1,109 @@
+{% extends 'coordinator/base.html' %}
+{% block title %}Eligible Students{% endblock %}
+{% block page_title %}Certificate Eligibility{% endblock %}
+
+{% block content %}
+<!-- Welcome Section -->
+<div class="card" style="margin-bottom: var(--space-6);">
+    <div class="card-body">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h3 style="margin-bottom: var(--space-1);">Eligible for Certificate</h3>
+                <p style="color: var(--text-secondary);">Students with ≥75% attendance criteria met</p>
+            </div>
+            <div class="stat-card" style="box-shadow: none; border: 1px solid var(--primary-100); background: var(--primary-50); padding: var(--space-4) var(--space-6);">
+                <div class="stat-content">
+                    <span class="stat-label">Qualified</span>
+                    <span class="stat-value" style="font-size: 1.5rem; color: var(--primary-700);">{{ total_eligible }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-users" style="margin-right: 8px;"></i>Qualifying Students</h3>
+        <a href="{% url 'coordinator:attendance_report' %}" class="btn btn-secondary btn-sm">
+            <i class="fas fa-chart-bar"></i> Full Report
+        </a>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Program Name</th>
+                        <th style="width: 150px;">Attendance</th>
+                        <th>Cert. Status</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in eligible_list %}
+                    <tr>
+                        <td>
+                            <strong>{{ item.student.get_full_name|default:item.student.username }}</strong>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">{{ item.student.email }}</div>
+                        </td>
+                        <td>
+                            {{ item.program_name }}
+                        </td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: var(--space-2);">
+                                <div style="flex: 1; height: 6px; background: var(--gray-200); border-radius: 3px; overflow: hidden;">
+                                    <div style="height: 100%; width: {{ item.percentage }}%; background: var(--success);"></div>
+                                </div>
+                                <span style="font-weight: 600; font-size: 0.8125rem; color: var(--success-dark);">{{ item.percentage }}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            {% if item.has_certificate %}
+                                {% if item.certificate_status == 'ISSUED' %}
+                                    <span class="badge badge-success"><i class="fas fa-check-double" style="margin-right: 4px;"></i>Issued</span>
+                                {% elif item.certificate_status == 'APPROVED' %}
+                                    <span class="badge badge-info"><i class="fas fa-check" style="margin-right: 4px;"></i>Approved</span>
+                                {% else %}
+                                    <span class="badge badge-warning"><i class="fas fa-clock" style="margin-right: 4px;"></i>Pending</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge badge-neutral">Not Created</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right;">
+                            {% if item.certificate_status == 'ISSUED' %}
+                                <a href="{% url 'coordinator:certificates' %}" class="btn btn-secondary btn-sm">
+                                    <i class="fas fa-eye"></i> View Issued
+                                </a>
+                            {% elif item.certificate_status == 'APPROVED' %}
+                                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500;">
+                                    <i class="fas fa-clock"></i> Awaiting Admin
+                                </span>
+                            {% else %}
+                                <form method="post" action="{% url 'coordinator:request_certificate' item.application.id %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-certificate"></i> Approve for Cert
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">
+                            <div style="padding: var(--space-12); text-align: center; color: var(--text-muted);">
+                                <i class="fas fa-award" style="font-size: 3.5rem; margin-bottom: var(--space-4); opacity: 0.1;"></i>
+                                <p>No students have reached the 75% attendance threshold yet.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
