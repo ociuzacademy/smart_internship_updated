@@ -1,0 +1,98 @@
+# Smart Internship – Project Setup Instructions
+
+## Step 1 – Admin Side Migration
+
+Open terminal and navigate to the admin module
+
+```
+cd admin_side
+```
+
+Apply migrations
+
+```
+python manage.py makemigrations
+python manage.py migrate
+```
+
+---
+
+## Step 2 – Academic Coordinator Migration
+
+Return to the project root
+
+```
+cd ..
+```
+
+Navigate to the Academic Coordinator module
+
+```
+cd "academic ccordinator"
+cd academic_portal
+```
+
+Apply migrations
+
+```
+python manage.py makemigrations
+python manage.py migrate
+```
+
+---
+
+## Step 3 – Student Side Migration
+
+Return to the project root
+
+```
+cd ..
+cd ..
+```
+
+Navigate to the student module
+
+```
+cd student_side
+cd smart_istms
+```
+
+Apply migrations
+
+```
+python manage.py makemigrations
+python manage.py migrate
+```
+
+---
+
+## Step 4 – Run the Project
+
+Return to the project root
+
+```
+cd ..
+cd ..
+```
+
+Navigate to admin side again
+
+```
+cd admin_side
+```
+
+Run the server
+
+```
+python manage.py runserver
+```
+
+**Note:**
+
+1. Navigate to the `internship/internship/admin_side/` directory.
+2. Create a `.env` file in that directory.
+3. Add the following line to the `.env` file:
+
+```env
+GOOGLE_API_KEY="your_google_api_key_here"
+```

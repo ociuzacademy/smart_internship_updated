@@ -1,0 +1,185 @@
+{% extends "admin/custom_base.html" %}
+{% block title %}Add Company{% endblock %}
+{% block page_title %}Add New Company{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<div class="d-flex items-center gap-2 mb-6">
+    <a href="{% url 'institution_list' %}" class="text-muted" style="font-size: 0.875rem;">
+        <i class="fas fa-building"></i> Companies
+    </a>
+    <i class="fas fa-chevron-right text-muted" style="font-size: 0.75rem;"></i>
+    <span style="font-size: 0.875rem;">Add New</span>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    <div class="grid-2">
+        <!-- Company Information Card -->
+        <div class="card mb-6">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-building" style="color: var(--primary-500); margin-right: 8px;"></i>
+                    Company Information
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label class="form-label" for="name">
+                        Company Name <span style="color: var(--error);">*</span>
+                    </label>
+                    <input type="text" 
+                           id="name" 
+                           name="name" 
+                           class="form-control" 
+                           placeholder="Enter company name" 
+                           required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="location">
+                        Location <span style="color: var(--error);">*</span>
+                    </label>
+                    <input type="text" 
+                           id="location" 
+                           name="location" 
+                           class="form-control" 
+                           placeholder="Enter location (city, state)" 
+                           required>
+                </div>
+                
+                <div class="grid-2" style="gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label" for="email">
+                            Company Email
+                        </label>
+                        <input type="email" 
+                               id="email" 
+                               name="email" 
+                               class="form-control" 
+                               placeholder="company@example.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="phone">
+                            Company Phone
+                        </label>
+                        <input type="tel" 
+                               id="phone" 
+                               name="phone" 
+                               class="form-control" 
+                               placeholder="+91 98765 43210">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- HR Coordinator Information Card -->
+        <div class="card mb-6">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-user-tie" style="color: var(--warning); margin-right: 8px;"></i>
+                    HR Coordinator Account Creation
+                </h3>
+                <span class="badge badge-info">Required</span>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4" style="font-size: 0.875rem;">
+                    <i class="fas fa-info-circle"></i> Create the HR coordinator user account for this company. They will use these credentials to log in.
+                </p>
+                
+                <div class="grid-2" style="gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label" for="hr_coordinator_name">
+                            Full Name <span style="color: var(--error);">*</span>
+                        </label>
+                        <input type="text" 
+                               id="hr_coordinator_name" 
+                               name="hr_coordinator_name" 
+                               class="form-control" 
+                               placeholder="Enter HR coordinator's full name"
+                               required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="hr_coordinator_email">
+                            Email Address <span style="color: var(--error);">*</span>
+                        </label>
+                        <input type="email" 
+                               id="hr_coordinator_email" 
+                               name="hr_coordinator_email" 
+                               class="form-control" 
+                               placeholder="hr@company.com"
+                               required>
+                    </div>
+                </div>
+                
+                <div class="grid-2" style="gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label" for="hr_coordinator_phone">
+                            Phone Number
+                        </label>
+                        <input type="tel" 
+                               id="hr_coordinator_phone" 
+                               name="hr_coordinator_phone" 
+                               class="form-control" 
+                               placeholder="+91 98765 43210">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="hr_username">
+                            Username <span style="color: var(--error);">*</span>
+                        </label>
+                        <input type="text" 
+                               id="hr_username" 
+                               name="hr_username" 
+                               class="form-control" 
+                               placeholder="hrcoordinator123"
+                               required>
+                        <p class="form-text">Used for login. Must be unique.</p>
+                    </div>
+                </div>
+                
+                <div class="grid-2" style="gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label" for="hr_password">
+                            Password <span style="color: var(--error);">*</span>
+                        </label>
+                        <input type="password" 
+                               id="hr_password" 
+                               name="hr_password" 
+                               class="form-control" 
+                               placeholder="Enter secure password"
+                               required>
+                        <p class="form-text">Minimum 8 characters</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="hr_password_confirm">
+                            Confirm Password <span style="color: var(--error);">*</span>
+                        </label>
+                        <input type="password" 
+                               id="hr_password_confirm" 
+                               name="hr_password_confirm" 
+                               class="form-control" 
+                               placeholder="Re-enter password"
+                               required>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="d-flex gap-4">
+        <button type="submit" class="btn btn-primary btn-lg">
+            <i class="fas fa-save"></i>
+            Save Company
+        </button>
+        <a href="{% url 'institution_list' %}" class="btn btn-secondary btn-lg">
+            <i class="fas fa-times"></i>
+            Cancel
+        </a>
+    </div>
+</form>
+{% endblock %}

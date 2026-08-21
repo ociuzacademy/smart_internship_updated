@@ -1,0 +1,480 @@
+{% extends 'student/base.html' %}
+
+{% block title %}AI Internship Matcher{% endblock %}
+{% block page_title %}AI Internship Matcher{% endblock %}
+
+{% block content %}
+
+<style>
+
+.ai-wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.ai-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.ai-robot {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 15px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 20px;
+
+    background: #2563eb;
+    color: white;
+
+    font-size: 30px;
+}
+
+.ai-header h2 {
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.ai-header p {
+    color: #64748b;
+}
+
+
+/* Question card */
+
+.question-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+
+    padding: 28px;
+    margin-bottom: 20px;
+
+    box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+}
+
+.question-number {
+    font-size: 12px;
+    color: #2563eb;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.question-title {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+
+/* Inputs */
+
+.ai-input,
+.ai-select {
+
+    width: 100%;
+
+    padding: 12px 14px;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+
+    outline: none;
+
+    transition: 0.2s;
+}
+
+.ai-input:focus,
+.ai-select:focus {
+
+    border-color: #2563eb;
+
+    box-shadow:
+        0 0 0 3px rgba(37,99,235,0.1);
+}
+
+
+/* Button */
+
+.ai-submit {
+
+    width: 100%;
+
+    border: none;
+    border-radius: 10px;
+
+    padding: 14px;
+
+    background: #2563eb;
+    color: white;
+
+    font-weight: 700;
+    font-size: 15px;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.ai-submit:hover {
+    background: #1d4ed8;
+}
+
+
+/* Result */
+
+.result-card {
+
+    background: white;
+
+    border: 1px solid #dbeafe;
+
+    border-radius: 16px;
+
+    padding: 30px;
+
+    box-shadow:
+        0 5px 20px rgba(37,99,235,0.08);
+}
+
+.result-title {
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    margin-bottom: 20px;
+
+    color: #2563eb;
+}
+
+</style>
+
+
+<div class="ai-wrapper">
+
+
+    <div class="ai-header">
+
+        <div class="ai-robot">
+            <i class="fas fa-robot"></i>
+        </div>
+
+        <h2>
+            AI Internship Matcher
+        </h2>
+
+        <p>
+            Answer a few questions and AI will find
+            suitable internships for you.
+        </p>
+
+    </div>
+
+
+    {% if error %}
+
+        <div class="alert alert-danger">
+            {{ error }}
+        </div>
+
+    {% endif %}
+
+
+    {% if not recommendation %}
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+
+        <!-- Question 1 -->
+
+        <div class="question-card">
+
+            <div class="question-number">
+                Question 1
+            </div>
+
+            <div class="question-title">
+                Which area are you most interested in?
+            </div>
+
+            <select
+                name="interest"
+                class="ai-select"
+                required>
+
+                <option value="">
+                    Select your interest
+                </option>
+
+                <option value="Python Development">
+                    Python Development
+                </option>
+
+                <option value="Web Development">
+                    Web Development
+                </option>
+
+                <option value="Artificial Intelligence and Machine Learning">
+                    AI & Machine Learning
+                </option>
+
+                <option value="Data Science">
+                    Data Science
+                </option>
+
+                <option value="Mobile App Development">
+                    Mobile App Development
+                </option>
+
+                <option value="UI UX Design">
+                    UI / UX Design
+                </option>
+
+                <option value="Cyber Security">
+                    Cyber Security
+                </option>
+
+                <option value="Other">
+                    Other
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- Question 2 -->
+
+        <div class="question-card">
+
+            <div class="question-number">
+                Question 2
+            </div>
+
+            <div class="question-title">
+                What technical skills do you currently have?
+            </div>
+
+            <input
+                type="text"
+                name="skills"
+                class="ai-input"
+                placeholder="Example: Python, Django, HTML, CSS, MySQL"
+                required>
+
+        </div>
+
+
+        <!-- Question 3 -->
+
+        <div class="question-card">
+
+            <div class="question-number">
+                Question 3
+            </div>
+
+            <div class="question-title">
+                What internship mode do you prefer?
+            </div>
+
+            <select
+                name="mode"
+                class="ai-select"
+                required>
+
+                <option value="">
+                    Select preferred mode
+                </option>
+
+                <option value="On-site">
+                    On-site
+                </option>
+
+                <option value="Remote">
+                    Remote
+                </option>
+
+                <option value="Hybrid">
+                    Hybrid
+                </option>
+
+                <option value="Any">
+                    Any
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- Question 4 -->
+
+        <div class="question-card">
+
+            <div class="question-number">
+                Question 4
+            </div>
+
+            <div class="question-title">
+                Which location do you prefer?
+            </div>
+
+            <input
+                type="text"
+                name="location"
+                class="ai-input"
+                placeholder="Example: Kochi, Thrissur, Bengaluru">
+
+        </div>
+
+
+        <!-- Question 5 -->
+
+        <div class="question-card">
+
+            <div class="question-number">
+                Question 5
+            </div>
+
+            <div class="question-title">
+                What is your main goal from this internship?
+            </div>
+
+            <select
+                name="goal"
+                class="ai-select"
+                required>
+
+                <option value="">
+                    Select your goal
+                </option>
+
+                <option value="Learn new technical skills">
+                    Learn new technical skills
+                </option>
+
+                <option value="Gain practical experience">
+                    Gain practical experience
+                </option>
+
+                <option value="Build projects and portfolio">
+                    Build projects / Portfolio
+                </option>
+
+                <option value="Prepare for a job">
+                    Job Preparation
+                </option>
+
+                <option value="Explore a career field">
+                    Explore Career Field
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- Question 6 -->
+
+        <div class="question-card">
+
+            <div class="question-number">
+                Question 6
+            </div>
+
+            <div class="question-title">
+                What is your current experience level?
+            </div>
+
+            <select
+                name="experience"
+                class="ai-select"
+                required>
+
+                <option value="">
+                    Select experience
+                </option>
+
+                <option value="Beginner">
+                    Beginner
+                </option>
+
+                <option value="Intermediate">
+                    Intermediate
+                </option>
+
+                <option value="Advanced">
+                    Advanced
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <button
+            type="submit"
+            class="ai-submit">
+
+            <i class="fas fa-wand-magic-sparkles"></i>
+
+            Find My Best Internships
+
+        </button>
+
+
+    </form>
+
+
+    {% else %}
+
+
+    <!-- AI RESULT -->
+
+    <div class="result-card">
+
+        <div class="result-title">
+
+            <i class="fas fa-robot"></i>
+
+            <h3 style="margin:0;">
+                Your AI Recommendations
+            </h3>
+
+        </div>
+
+
+        <div>
+            {{ recommendation|linebreaks }}
+        </div>
+
+
+        <a
+            href="{% url 'student:ai_recommendations' %}"
+            class="btn btn-secondary"
+            style="margin-top:20px;">
+
+            <i class="fas fa-redo"></i>
+            Try Again
+
+        </a>
+
+    </div>
+
+
+    {% endif %}
+
+
+</div>
+
+{% endblock %}

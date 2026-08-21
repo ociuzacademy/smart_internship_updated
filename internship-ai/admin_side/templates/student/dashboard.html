@@ -1,0 +1,759 @@
+{% extends 'student/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-content">
+            <span class="stat-label">Total Applications</span>
+            <span class="stat-value">{{ total_applications }}</span>
+        </div>
+        <div class="stat-icon blue">
+            <i class="fas fa-file-alt"></i>
+        </div>
+    </div>
+    
+    <a href="{% url 'student:my_programs' %}"
+       class="stat-card"
+       style="text-decoration: none; transition: transform 0.2s;"
+       onmouseover="this.style.transform='translateY(-5px)'"
+       onmouseout="this.style.transform='translateY(0)'">
+
+        <div class="stat-content">
+            <span class="stat-label">Approved</span>
+            <span class="stat-value">{{ approved_applications }}</span>
+        </div>
+
+        <div class="stat-icon green">
+            <i class="fas fa-check-circle"></i>
+        </div>
+    </a>
+    
+    <div class="stat-card">
+        <div class="stat-content">
+            <span class="stat-label">Pending</span>
+            <span class="stat-value">{{ pending_applications }}</span>
+        </div>
+
+        <div class="stat-icon orange">
+            <i class="fas fa-clock"></i>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-content">
+            <span class="stat-label">Available Programs</span>
+            <span class="stat-value">
+                {{ courses|length|add:internships|length }}
+            </span>
+        </div>
+
+        <div class="stat-icon purple">
+            <i class="fas fa-book-open"></i>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- =========================================
+     AI INTERNSHIP RECOMMENDATION
+========================================= -->
+
+<a href="{% url 'student:ai_recommendations' %}"
+   class="ai-recommendation-card">
+
+    <!-- Robot Icon -->
+    <div class="ai-robot-icon">
+        <i class="fas fa-robot"></i>
+    </div>
+
+    <!-- Text -->
+    <div class="ai-content">
+
+        <div class="ai-title-row">
+
+            <h3>
+                AI Internship Recommendations
+            </h3>
+
+            <span class="ai-label">
+                AI
+            </span>
+
+        </div>
+
+        <p>
+            Discover internships recommended for you based on your
+            course, college, location, and profile.
+        </p>
+
+    </div>
+
+    <!-- Arrow -->
+    <div class="ai-arrow">
+        <i class="fas fa-arrow-right"></i>
+    </div>
+
+</a>
+
+
+<!-- Two Column Layout -->
+<div style="
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+">
+
+
+    <!-- =====================
+         AVAILABLE COURSES
+    ====================== -->
+
+    <div class="card">
+
+        <div class="card-header">
+
+            <h3 class="card-title">
+                <i class="fas fa-graduation-cap"
+                   style="margin-right: 8px;"></i>
+
+                Available Courses
+            </h3>
+
+            <a href="{% url 'student:programs' %}?type=course"
+               class="btn btn-secondary btn-sm">
+
+                View All
+
+            </a>
+
+        </div>
+
+
+        <div class="card-body" style="padding: 0;">
+
+            {% if courses %}
+
+            <div class="table-container">
+
+                <table class="data-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Course Name</th>
+                            <th>Company</th>
+                            <th>Seats</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for course in courses %}
+
+                        <tr>
+
+                            <td>
+
+                                <strong>
+                                    {{ course.name }}
+                                </strong>
+
+                                <div style="
+                                    font-size: 0.75rem;
+                                    color: var(--text-muted);
+                                ">
+
+                                    {{ course.duration_days }} days
+
+                                </div>
+
+                            </td>
+
+
+                            <td>
+                                {{ course.institution.name }}
+                            </td>
+
+
+                            <td>
+
+                                <span class="badge
+                                    {% if course.available_seats > 0 %}
+                                        badge-success
+                                    {% else %}
+                                        badge-error
+                                    {% endif %}
+                                ">
+
+                                    {{ course.available_seats }} left
+
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                <a href="{% url 'student:program_detail' course.id %}?type=course"
+                                   class="btn btn-primary btn-sm">
+
+                                    View
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            {% else %}
+
+            <div style="
+                padding: var(--space-8);
+                text-align: center;
+                color: var(--text-muted);
+            ">
+
+                <i class="fas fa-book"
+                   style="
+                       font-size: 2rem;
+                       margin-bottom: var(--space-4);
+                   ">
+                </i>
+
+                <p>
+                    No courses available at the moment.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================
+         AVAILABLE INTERNSHIPS
+    ====================== -->
+
+    <div class="card">
+
+        <div class="card-header">
+
+            <h3 class="card-title">
+
+                <i class="fas fa-briefcase"
+                   style="margin-right: 8px;"></i>
+
+                Available Internships
+
+            </h3>
+
+            <a href="{% url 'student:programs' %}?type=internship"
+               class="btn btn-secondary btn-sm">
+
+                View All
+
+            </a>
+
+        </div>
+
+
+        <div class="card-body" style="padding: 0;">
+
+            {% if internships %}
+
+            <div class="table-container">
+
+                <table class="data-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Internship</th>
+                            <th>Company</th>
+                            <th>Seats</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for internship in internships %}
+
+                        <tr>
+
+                            <td>
+
+                                <strong>
+                                    {{ internship.title }}
+                                </strong>
+
+                                <div style="
+                                    font-size: 0.75rem;
+                                    color: var(--text-muted);
+                                ">
+
+                                    {{ internship.duration }} days
+
+                                </div>
+
+                            </td>
+
+
+                            <td>
+                                {{ internship.institution.name }}
+                            </td>
+
+
+                            <td>
+
+                                <span class="badge
+                                    {% if internship.available_seats > 0 %}
+                                        badge-success
+                                    {% else %}
+                                        badge-error
+                                    {% endif %}
+                                ">
+
+                                    {{ internship.available_seats }} left
+
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                <a href="{% url 'student:program_detail' internship.id %}?type=internship"
+                                   class="btn btn-primary btn-sm">
+
+                                    View
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            {% else %}
+
+            <div style="
+                padding: var(--space-8);
+                text-align: center;
+                color: var(--text-muted);
+            ">
+
+                <i class="fas fa-briefcase"
+                   style="
+                       font-size: 2rem;
+                       margin-bottom: var(--space-4);
+                   ">
+                </i>
+
+                <p>
+                    No internships available at the moment.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ==========================
+     RECENT APPLICATIONS
+=========================== -->
+
+<div class="card"
+     style="margin-top: var(--space-6);">
+
+    <div class="card-header">
+
+        <h3 class="card-title">
+
+            <i class="fas fa-history"
+               style="margin-right: 8px;"></i>
+
+            Recent Applications
+
+        </h3>
+
+        <a href="{% url 'student:applications' %}"
+           class="btn btn-secondary btn-sm">
+
+            View All
+
+        </a>
+
+    </div>
+
+
+    <div class="card-body"
+         style="padding: 0;">
+
+        {% if recent_applications %}
+
+        <div class="table-container">
+
+            <table class="data-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Program</th>
+                        <th>Type</th>
+                        <th>Applied Date</th>
+                        <th>Status</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for app in recent_applications %}
+
+                    <tr>
+
+                        <td>
+                            <strong>
+                                {{ app.program_name }}
+                            </strong>
+                        </td>
+
+
+                        <td>
+
+                            <span class="tag">
+                                {{ app.program_type }}
+                            </span>
+
+                        </td>
+
+
+                        <td>
+                            {{ app.applied_at|date:"M d, Y" }}
+                        </td>
+
+
+                        <td>
+
+                            <span class="badge
+
+                                {% if app.status == 'APPROVED' %}
+                                    badge-success
+
+                                {% elif app.status == 'PENDING' %}
+                                    badge-warning
+
+                                {% elif app.status == 'REJECTED' %}
+                                    badge-error
+
+                                {% else %}
+                                    badge-neutral
+                                {% endif %}
+                            ">
+
+                                {{ app.get_status_display }}
+
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        {% else %}
+
+        <div style="
+            padding: var(--space-8);
+            text-align: center;
+            color: var(--text-muted);
+        ">
+
+            <i class="fas fa-inbox"
+               style="
+                   font-size: 2rem;
+                   margin-bottom: var(--space-4);
+               ">
+            </i>
+
+            <p>
+                No applications yet. Start exploring programs!
+            </p>
+
+            <a href="{% url 'student:programs' %}"
+               class="btn btn-primary"
+               style="margin-top: var(--space-4);">
+
+                Browse Programs
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- =========================================
+     AI CARD STYLE
+========================================= -->
+
+<style>
+
+.ai-recommendation-card {
+
+    display: flex;
+    align-items: center;
+
+    gap: 18px;
+
+    margin-top: var(--space-6);
+    margin-bottom: var(--space-6);
+
+    padding: 22px 25px;
+
+    background: linear-gradient(
+        120deg,
+        #ffffff 0%,
+        #f7f9ff 100%
+    );
+
+    border: 1px solid #dce5f5;
+
+    border-radius: 14px;
+
+    text-decoration: none;
+
+    color: inherit;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+
+.ai-recommendation-card:hover {
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 8px 22px rgba(37, 99, 235, 0.10);
+
+    border-color: #bfdbfe;
+
+    text-decoration: none;
+}
+
+
+/* ROBOT ICON */
+
+.ai-robot-icon {
+
+    width: 58px;
+    height: 58px;
+
+    min-width: 58px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 14px;
+
+    background: #2563eb;
+
+    color: white;
+
+    font-size: 25px;
+}
+
+
+/* TEXT */
+
+.ai-content {
+
+    flex: 1;
+}
+
+
+.ai-title-row {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin-bottom: 5px;
+}
+
+
+.ai-title-row h3 {
+
+    margin: 0;
+
+    font-size: 1.05rem;
+
+    font-weight: 700;
+
+    color: var(--text-primary, #0f172a);
+}
+
+
+.ai-content p {
+
+    margin: 0;
+
+    font-size: 0.875rem;
+
+    color: var(--text-muted, #64748b);
+
+    line-height: 1.6;
+}
+
+
+/* AI BADGE */
+
+.ai-label {
+
+    padding: 3px 8px;
+
+    background: #dbeafe;
+
+    color: #2563eb;
+
+    border-radius: 20px;
+
+    font-size: 0.65rem;
+
+    font-weight: 700;
+}
+
+
+/* ARROW */
+
+.ai-arrow {
+
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: #eff6ff;
+
+    color: #2563eb;
+
+    transition: 0.2s ease;
+}
+
+
+.ai-recommendation-card:hover .ai-arrow {
+
+    background: #2563eb;
+
+    color: white;
+
+    transform: translateX(3px);
+}
+
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+    .ai-recommendation-card {
+
+        padding: 18px;
+
+        gap: 14px;
+    }
+
+
+    .ai-robot-icon {
+
+        width: 48px;
+        height: 48px;
+
+        min-width: 48px;
+
+        font-size: 21px;
+    }
+
+
+    .ai-title-row {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        gap: 5px;
+    }
+
+
+    .ai-arrow {
+
+        display: none;
+    }
+
+}
+
+</style>
+
+{% endblock %}
